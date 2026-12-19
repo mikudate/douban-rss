@@ -1,0 +1,69 @@
+name: Refresh Douban feeds
+on:
+  schedule:
+    - cron: '17 1 * * *' # 09:17 Asia/Shanghai
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - douban-feeds.json
+      - tools/**
+      - .github/workflows/refresh.yml
+
+concurrency:
+  group: douban-pages
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+      - name: Test
+        run: python -m unittest discover -s tools
+      - name: Start local RSSHub
+        run: |
+          docker run -d --name rsshub --network host -e LISTEN_INADDR_ANY=false \
+            -e ALLOW_USER_SUPPLY_UNSAFE_DOMAIN=true -e TZ=Asia/Shanghai \
+            diygod/rsshub@sha256:b968c7810cd91ba72cbf400ceec8b5166b46205e861e79362f25c05c55faf9d8
+          curl --retry 12 --retry-delay 3 --retry-connrefused -fsS http://127.0.0.1:1200/healthz
+      - name: Refresh and merge collections
+        run: python tools/refresh.py
+      - name: Save snapshots
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add feeds profiles.json data
+          if ! git diff --cached --quiet; then
+            git commit -m "chore: refresh Douban feeds"
+            git push
+          fi
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: feeds
+      - name: Report RSSHub errors
+        if: failure()
+        run: docker logs --tail 25 rsshub
+  deploy:
+    needs: refresh
+    permissions:
+      pages: write
+      id-token: write
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5
