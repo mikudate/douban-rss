@@ -2,10 +2,15 @@
 <rss xmlns:atom="http://www.w3.org/2005/Atom" xmlns:dc="http://purl.org/dc/elements/1.1/" version="2.0">
   <channel>
     <title>友邻读过的书籍</title>
-    <link>https://mikudate.github.io/douban-rss/</link>
+    <link>https://book.douban.com/</link>
     <description>豆瓣用户收藏：Fang（30 条）、肥斑马（30 条）、hexor000（30 条）、教授（30 条）、木海（30 条）</description>
     <language>zh-CN</language>
     <generator>RSSHub + douban-rss</generator>
+    <image>
+      <url>https://mikudate.github.io/douban-rss/icon.png</url>
+      <title>友邻读过的书籍</title>
+      <link>https://book.douban.com/</link>
+    </image>
     <atom:link href="https://mikudate.github.io/douban-rss/douban/books.xml" rel="self" type="application/rss+xml" />
     <item>
       <title>[肥斑马] 天涯双探 6</title>

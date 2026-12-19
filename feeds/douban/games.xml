@@ -2,10 +2,15 @@
 <rss xmlns:atom="http://www.w3.org/2005/Atom" xmlns:dc="http://purl.org/dc/elements/1.1/" version="2.0">
   <channel>
     <title>友邻玩过的游戏</title>
-    <link>https://mikudate.github.io/douban-rss/</link>
+    <link>https://www.douban.com/game/</link>
     <description>豆瓣用户收藏：山山山之东以东（30 条）</description>
     <language>zh-CN</language>
     <generator>RSSHub + douban-rss</generator>
+    <image>
+      <url>https://mikudate.github.io/douban-rss/icon.png</url>
+      <title>友邻玩过的游戏</title>
+      <link>https://www.douban.com/game/</link>
+    </image>
     <atom:link href="https://mikudate.github.io/douban-rss/douban/games.xml" rel="self" type="application/rss+xml" />
     <item>
       <title>[山山山之东以东] Forbidden Solitaire</title>
