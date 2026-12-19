@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>豆瓣友邻订阅</title>
+<style>
+body{color:#21342b;background:#f7f9f5;margin:0;font:16px/1.7 system-ui,sans-serif}
+main{width:min(88%,630px);margin:10vh auto}h1{line-height:1.3;margin:.5em 0}
+small,a{color:#126345}small{letter-spacing:.1em;font-weight:600}
+section{margin:2rem 0;border-block:1px solid #cad8cc}
+article,footer{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+article{padding:22px 0}article+article{border-top:1px solid #cad8cc}
+article a{font-size:19px;font-weight:620;text-decoration:none}a:hover{text-decoration:underline}
+span{display:block;color:#647368;font-size:14px}button{padding:9px 14px;color:white;background:#196646;border:none;border-radius:6px;cursor:pointer}button:hover{background:#124e36}
+</style>
+<main>
+<small>DOUBAN &nbsp; / &nbsp; RSS</small>
+<h1>豆瓣友邻订阅</h1>
+<p>复制订阅地址，粘贴到 RSS 阅读器。也可以下载 OPML，一次导入两个栏目。</p>
+<section>
+<article><div><a href="douban/books.xml">读过的书籍</a><span>books.xml</span></div><button>复制订阅地址</button></article>
+<article><div><a href="douban/games.xml">玩过的游戏</a><span>games.xml</span></div><button>复制订阅地址</button></article>
+</section>
+<footer><a href="douban/douban.opml" download>下载 OPML</a><a href="https://github.com/mikudate/douban-rss/blob/main/douban-feeds.json">查看用户列表</a></footer>
+</main>
+<script>
+for (const article of document.querySelectorAll('article')) {
+  const button = article.querySelector('button')
+  button.onclick = async () => {
+    const url = article.querySelector('a').href
+    try {
+      await navigator.clipboard.writeText(url)
+      button.textContent = '已复制'
+      setTimeout(() => button.textContent = '复制订阅地址', 1800)
+    } catch { window.prompt('复制下方订阅地址', url) }
+  }
+}
+</script>
+</html>
