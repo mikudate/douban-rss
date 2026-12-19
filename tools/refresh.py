@@ -50,6 +50,14 @@ def user_id(value):
     return match[1]
 
 
+def book_year(value):
+    # pubdate is usually a list. Old snapshots have a slash-separated subtitle.
+    if isinstance(value, list):
+        value = next(iter(value), "")
+    match = re.search(r"(?:^|\s/\s)([0-9]{4})(?=年|[-./]\d|\s*/\s*|$)", str(value or "").strip())
+    return match[1] if match else ""
+
+
 def game_date(value):
     # Older snapshots ended the combined game subtitle with the release date.
     date = str(value or "").rsplit("/", 1)[-1].strip()
@@ -71,6 +79,8 @@ def normalize(payload, kind):
         info = s.get("card_subtitle") or ""
         if kind == "game":
             info = game_date(s.get("release_date")) or game_date(info)
+        else:
+            info = book_year(s.get("pubdate")) or book_year(info)
         rows.append(dict(id=sid, title=s["title"], date=when.isoformat(),
                          cover=s.get("cover_url") or (s.get("pic") or {}).get("normal", ""),
                          info=info,
@@ -98,7 +108,10 @@ def card(row, kind, user, name):
                      'style="width:72px;max-width:72px;height:auto;margin:0 10px 6px 0;border-radius:4px"></a>')
     # A single line break also works in readers that strip inline margin styles.
     lines = [f'<b><a href="{url}">{escape(title)}</a></b>']
-    info = game_date(row["info"]) if kind == "game" else row["info"].strip()
+    if kind == "game":
+        info = game_date(row["info"])
+    else:
+        info = " · ".join(filter(None, [book_year(row["info"]), "书籍", "读过"]))
     if info:
         lines.append(f'<small>{escape(info)}</small>')
     stars = int(row["rating"])

@@ -83,13 +83,22 @@ class FeedTest(unittest.TestCase):
                    comment="  首行\r\n   \r\nSome words & more  \n")
         desc = r.card(row, "book", "5", "Test")["description"]
         self.assertNotIn("<p>", desc)
-        self.assertIn("真門浩平 / 2024 / 東京創元社</small><br>个人评分：★★★★☆ 4/5", desc)
+        self.assertIn("2024 · 书籍 · 读过</small><br>个人评分：★★★★☆ 4/5", desc)
+        self.assertNotRegex(desc, "真門浩平|東京創元社")
         self.assertIn("豆瓣评分：暂无<br>首行<br>Some words &amp; more<br>"
                       "<small>#真门浩平</small><br><small>来自", desc)
         row.update(info="", comment="\n", tags=[])
         desc = r.card(row, "book", "5", "Test")["description"]
-        self.assertIn("</b><br>个人评分", desc)
+        self.assertIn("</b><br><small>书籍 · 读过</small><br>个人评分", desc)
         self.assertIn("豆瓣评分：暂无<br><small>来自", desc)
+
+    def test_book_year(self):
+        book = example()
+        book["subject"].update(pubdate=["2024-3-29"], card_subtitle="作者 / 出版社")
+        self.assertEqual(r.normalize({"interests": [book]}, "book")[0]["info"], "2024")
+        self.assertEqual(r.book_year("氷川透 / 2000年06月 / 原書房"), "2000")
+        self.assertEqual(r.book_year("加藤元 / 青岛出版社"), "")
+        self.assertEqual(r.book_year([]), "")
 
     def test_empty(self):
         root = r.render({"slug": "games", "title": "玩过"}, [])
