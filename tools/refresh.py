@@ -16,6 +16,7 @@ OUT = Path("feeds/douban")
 CACHE = Path("data")
 BASE = "https://mikudate.github.io/douban-rss"
 KINDS = {"books": "book", "games": "game"}
+SITES = {"books": "https://book.douban.com/", "games": "https://www.douban.com/game/"}
 CST = timezone(timedelta(hours=8))
 DC = "http://purl.org/dc/elements/1.1/"
 ATOM = "http://www.w3.org/2005/Atom"
@@ -138,7 +139,7 @@ def render(feed, sources):
     root = ET.Element("rss", version="2.0")
     channel = ET.SubElement(root, "channel")
     ET.SubElement(channel, "title").text = title
-    ET.SubElement(channel, "link").text = BASE + "/"
+    ET.SubElement(channel, "link").text = SITES[slug]
     counts = []
     merged = {}
     for user, uid, name, rows in sources:
@@ -166,6 +167,10 @@ def render(feed, sources):
     ET.SubElement(channel, "description").text = "豆瓣用户收藏：" + ("、".join(counts) or "暂未添加用户")
     ET.SubElement(channel, "language").text = "zh-CN"
     ET.SubElement(channel, "generator").text = "RSSHub + douban-rss"
+    image = ET.SubElement(channel, "image")
+    ET.SubElement(image, "url").text = BASE + "/icon.png"
+    ET.SubElement(image, "title").text = title
+    ET.SubElement(image, "link").text = channel.findtext("link")
     ET.SubElement(channel, f"{{{ATOM}}}link", href=f"{BASE}/douban/{slug}.xml",
                   rel="self", type="application/rss+xml")
     channel.extend(sorted(merged.values(), key=lambda i: parsedate_to_datetime(i.findtext("pubDate")), reverse=True))
@@ -227,7 +232,7 @@ def main():
             raise RuntimeError(f"{slug} 全部获取失败，停止发布")
         write_xml(render(feed, sources), OUT / f"{slug}.xml")
         ET.SubElement(body, "outline", type="rss", text=title, title=title,
-                      xmlUrl=f"{BASE}/douban/{slug}.xml", htmlUrl=BASE + "/")
+                      xmlUrl=f"{BASE}/douban/{slug}.xml", htmlUrl=SITES[slug])
     write_xml(opml, OUT / "douban.opml")
     save("profiles.json", active)
     keep = {f"{f['slug']}-{active[user_id(v)][0]}.json" for f in feeds for v in f["users"] if user_id(v) in active}

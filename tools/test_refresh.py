@@ -45,6 +45,13 @@ class FeedTest(unittest.TestCase):
         self.assertEqual(len({i.findtext("guid") for i in items}), 2)
         self.assertEqual(items[0].findtext("pubDate"), "Thu, 10 Dec 2026 20:03:13 GMT")
 
+    def test_channel_icon(self):
+        for slug in ("books", "games"):
+            channel = r.render({"slug": slug, "title": slug}, []).find("channel")
+            self.assertEqual(channel.findtext("image/url"), r.BASE + "/icon.png")
+            self.assertEqual(channel.findtext("image/title"), channel.findtext("title"))
+            self.assertEqual(channel.findtext("image/link"), channel.findtext("link"))
+
     def test_empty(self):
         root = r.render({"slug": "games", "title": "玩过"}, [])
         self.assertEqual(root.findall("channel/item"), [])
