@@ -50,6 +50,12 @@ def user_id(value):
     return match[1]
 
 
+def game_date(value):
+    # Older snapshots ended the combined game subtitle with the release date.
+    date = str(value or "").rsplit("/", 1)[-1].strip()
+    return date if re.fullmatch(r"\d{4}(?:-\d{1,2}){0,2}", date) else ""
+
+
 def normalize(payload, kind):
     rows = []
     for entry in payload["interests"]:
@@ -62,9 +68,12 @@ def normalize(payload, kind):
         when = datetime.fromisoformat(entry["create_time"])
         if when.tzinfo is None:
             when = when.replace(tzinfo=CST)
+        info = s.get("card_subtitle") or ""
+        if kind == "game":
+            info = game_date(s.get("release_date")) or game_date(info)
         rows.append(dict(id=sid, title=s["title"], date=when.isoformat(),
                          cover=s.get("cover_url") or (s.get("pic") or {}).get("normal", ""),
-                         info=s.get("card_subtitle") or "",
+                         info=info,
                          rating=(entry.get("rating") or {}).get("value") or 0,
                          score=(s.get("rating") or {}).get("value") or 0,
                          comment=entry.get("comment") or "", tags=entry.get("tags") or []))
@@ -87,19 +96,22 @@ def card(row, kind, user, name):
         parts.append(f'<a href="{url}"><img src="{escape(cover)}" width="72" '
                      f'align="left" referrerpolicy="no-referrer" alt="{escape(title)}" '
                      'style="width:72px;max-width:72px;height:auto;margin:0 10px 6px 0;border-radius:4px"></a>')
-    parts.append(f'<b><a href="{url}">{escape(title)}</a></b>')
-    if row["info"]:
-        parts.append(f'<br><small>{escape(row["info"])}</small>')
+    # A single line break also works in readers that strip inline margin styles.
+    lines = [f'<b><a href="{url}">{escape(title)}</a></b>']
+    info = game_date(row["info"]) if kind == "game" else row["info"].strip()
+    if info:
+        lines.append(f'<small>{escape(info)}</small>')
     stars = int(row["rating"])
     rating = "★" * stars + "☆" * (5 - stars) + f" {stars}/5" if stars else "未评分"
     score = f'{row["score"]:.1f}/10' if row["score"] else "暂无"
-    parts.append(f'<p>个人评分：{rating}<br>豆瓣评分：{score}</p>')
-    if row["comment"]:
-        parts.append("<p>" + escape(row["comment"]).replace("\n", "<br>") + "</p>")
-    if row["tags"]:
-        parts.append("<p><small>" + escape(" ".join("#" + t for t in row["tags"][:8])) + "</small></p>")
-    parts.append(f'<small>来自 <a href="{profile}">{escape(name)}</a> · {row["date"][:10]}'
-                 f' · <a href="{url}">查看条目</a></small><div style="clear:both"></div>')
+    lines.extend([f"个人评分：{rating}", f"豆瓣评分：{score}"])
+    lines.extend(escape(line.strip()) for line in row["comment"].splitlines() if line.strip())
+    tags = [t.strip() for t in row["tags"] if t and t.strip()]
+    if tags:
+        lines.append("<small>" + escape(" ".join("#" + t for t in tags[:8])) + "</small>")
+    lines.append(f'<small>来自 <a href="{profile}">{escape(name)}</a> · {row["date"][:10]}'
+                 f' · <a href="{url}">查看条目</a></small>')
+    parts.append("<br>".join(lines))
     return dict(title=f"[{name}] {title}", url=url, description="".join(parts), date=row["date"])
 
 
