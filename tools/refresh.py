@@ -82,10 +82,11 @@ def card(row, kind, user, name):
         url = f"https://www.douban.com/game/{sid}/"
         profile = f"https://www.douban.com/people/{user}/games?action=collect"
     parts = []
-    if re.fullmatch(r"https://[\w.-]+\.doubanio\.com/[^ ]+", row["cover"]):
-        parts.append(f'<a href="{url}"><img src="{escape(row["cover"])}" width="100" '
+    cover = re.sub(r"/(?:view/subject/[lms]/public|lpic)/(?=s\d+\.jpg$)", "/mpic/", row["cover"])
+    if re.fullmatch(r"https://[\w.-]+\.doubanio\.com/[^ ]+", cover):
+        parts.append(f'<a href="{url}"><img src="{escape(cover)}" width="72" '
                      f'align="left" referrerpolicy="no-referrer" alt="{escape(title)}" '
-                     'style="margin:0 12px 8px 0;border-radius:4px"></a>')
+                     'style="width:72px;max-width:72px;height:auto;margin:0 10px 6px 0;border-radius:4px"></a>')
     parts.append(f'<b><a href="{url}">{escape(title)}</a></b>')
     if row["info"]:
         parts.append(f'<br><small>{escape(row["info"])}</small>')
@@ -166,6 +167,7 @@ def render(feed, sources):
         print(f"{slug} / {user}: RSSHub OK ({len(cards)})")
     ET.SubElement(channel, "description").text = "豆瓣用户收藏：" + ("、".join(counts) or "暂未添加用户")
     ET.SubElement(channel, "language").text = "zh-CN"
+    ET.SubElement(channel, "category").text = "豆瓣"
     ET.SubElement(channel, "generator").text = "RSSHub + douban-rss"
     image = ET.SubElement(channel, "image")
     ET.SubElement(image, "url").text = BASE + "/icon.png"
@@ -192,6 +194,7 @@ def main():
     opml = ET.Element("opml", version="2.0")
     ET.SubElement(ET.SubElement(opml, "head"), "title").text = "豆瓣友邻"
     body = ET.SubElement(opml, "body")
+    folder = ET.SubElement(body, "outline", text="豆瓣", title="豆瓣")
     active = {}
     updated = errors = 0
     for feed in feeds:
@@ -231,7 +234,7 @@ def main():
         if feed["users"] and not sources:
             raise RuntimeError(f"{slug} 全部获取失败，停止发布")
         write_xml(render(feed, sources), OUT / f"{slug}.xml")
-        ET.SubElement(body, "outline", type="rss", text=title, title=title,
+        ET.SubElement(folder, "outline", type="rss", text=title, title=title,
                       xmlUrl=f"{BASE}/douban/{slug}.xml", htmlUrl=SITES[slug])
     write_xml(opml, OUT / "douban.opml")
     save("profiles.json", active)

@@ -51,6 +51,16 @@ class FeedTest(unittest.TestCase):
             self.assertEqual(channel.findtext("image/url"), r.BASE + "/icon.png")
             self.assertEqual(channel.findtext("image/title"), channel.findtext("title"))
             self.assertEqual(channel.findtext("image/link"), channel.findtext("link"))
+            self.assertEqual(channel.findtext("category"), "豆瓣")
+
+    def test_small_covers(self):
+        for kind, path in (("book", "view/subject/l/public"), ("game", "lpic")):
+            row = r.normalize({"interests": [example(kind)]}, kind)[0]
+            row["cover"] = f"https://img3.doubanio.com/{path}/s42.jpg"
+            desc = r.card(row, kind, "1", "甲")["description"]
+            self.assertIn('src="https://img3.doubanio.com/mpic/s42.jpg"', desc)
+            self.assertIn('width="72"', desc)
+            self.assertIn("height:auto", desc)
 
     def test_empty(self):
         root = r.render({"slug": "games", "title": "玩过"}, [])
