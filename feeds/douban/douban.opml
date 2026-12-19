@@ -1,0 +1,10 @@
+<?xml version='1.0' encoding='utf-8'?>
+<opml version="2.0">
+  <head>
+    <title>豆瓣友邻</title>
+  </head>
+  <body>
+    <outline type="rss" text="友邻读过的书籍" title="友邻读过的书籍" xmlUrl="https://mikudate.github.io/douban-rss/douban/books.xml" htmlUrl="https://mikudate.github.io/douban-rss/" />
+    <outline type="rss" text="友邻玩过的游戏" title="友邻玩过的游戏" xmlUrl="https://mikudate.github.io/douban-rss/douban/games.xml" htmlUrl="https://mikudate.github.io/douban-rss/" />
+  </body>
+</opml>

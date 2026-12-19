@@ -1,0 +1,11 @@
+<?xml version='1.0' encoding='utf-8'?>
+<rss xmlns:atom="http://www.w3.org/2005/Atom" version="2.0">
+  <channel>
+    <title>友邻玩过的游戏</title>
+    <link>https://mikudate.github.io/douban-rss/</link>
+    <description>豆瓣用户收藏：暂未添加用户</description>
+    <language>zh-CN</language>
+    <generator>RSSHub + douban-rss</generator>
+    <atom:link href="https://mikudate.github.io/douban-rss/douban/games.xml" rel="self" type="application/rss+xml" />
+  </channel>
+</rss>
