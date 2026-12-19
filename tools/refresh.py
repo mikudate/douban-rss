@@ -101,11 +101,12 @@ def card(row, kind, user, name):
         url = f"https://www.douban.com/game/{sid}/"
         profile = f"https://www.douban.com/people/{user}/games?action=collect"
     parts = []
-    cover = re.sub(r"/(?:view/subject/[lms]/public|lpic)/(?=s\d+\.jpg$)", "/mpic/", row["cover"])
+    # Use a higher-resolution source for high-DPI readers and the Bangumi display width.
+    cover = re.sub(r"/view/subject/[lm]/public/", "/view/subject/s/public/", row["cover"])
     if re.fullmatch(r"https://[\w.-]+\.doubanio\.com/[^ ]+", cover):
-        parts.append(f'<a href="{url}"><img src="{escape(cover)}" width="72" '
+        parts.append(f'<a href="{url}"><img src="{escape(cover)}" width="100" '
                      f'align="left" referrerpolicy="no-referrer" alt="{escape(title)}" '
-                     'style="width:72px;max-width:72px;height:auto;margin:0 10px 6px 0;border-radius:4px"></a>')
+                     'style="margin:0 12px 8px 0;border-radius:4px;"></a>')
     # A single line break also works in readers that strip inline margin styles.
     lines = [f'<b><a href="{url}">{escape(title)}</a></b>']
     if kind == "game":
@@ -198,8 +199,13 @@ def render(feed, sources):
     ET.SubElement(image, "url").text = BASE + "/icon.png"
     ET.SubElement(image, "title").text = title
     ET.SubElement(image, "link").text = channel.findtext("link")
+    ET.SubElement(image, "width").text = "100"
+    ET.SubElement(image, "height").text = "100"
+    ET.SubElement(channel, f"{{{ATOM}}}icon").text = BASE + "/icon.png"
+    ET.SubElement(channel, f"{{{ATOM}}}logo").text = BASE + "/icon.png"
     ET.SubElement(channel, f"{{{ATOM}}}link", href=f"{BASE}/douban/{slug}.xml",
                   rel="self", type="application/rss+xml")
+    ET.SubElement(channel, f"{{{ATOM}}}link", rel="icon", type="image/png", href=BASE + "/icon.png")
     channel.extend(sorted(merged.values(), key=lambda i: parsedate_to_datetime(i.findtext("pubDate")), reverse=True))
     return root
 

@@ -53,14 +53,18 @@ class FeedTest(unittest.TestCase):
             self.assertEqual(channel.findtext("image/link"), channel.findtext("link"))
             self.assertEqual(channel.findtext("category"), "豆瓣")
 
-    def test_small_covers(self):
+            self.assertEqual(channel.findtext(f"{{{r.ATOM}}}icon"), r.BASE + "/icon.png")
+            self.assertEqual(channel.findtext(f"{{{r.ATOM}}}logo"), r.BASE + "/icon.png")
+
+    def test_bangumi_cover_size(self):
         for kind, path in (("book", "view/subject/l/public"), ("game", "lpic")):
             row = r.normalize({"interests": [example(kind)]}, kind)[0]
             row["cover"] = f"https://img3.doubanio.com/{path}/s42.jpg"
             desc = r.card(row, kind, "1", "甲")["description"]
-            self.assertIn('src="https://img3.doubanio.com/mpic/s42.jpg"', desc)
-            self.assertIn('width="72"', desc)
-            self.assertIn("height:auto", desc)
+            expected = "view/subject/s/public" if kind == "book" else "lpic"
+            self.assertIn(f'src="https://img3.doubanio.com/{expected}/s42.jpg"', desc)
+            self.assertIn('width="100"', desc)
+            self.assertNotIn("72px", desc)
 
     def test_game_metadata_and_cached_subtitle(self):
         game = example("game")
