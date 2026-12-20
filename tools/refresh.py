@@ -1,4 +1,4 @@
-"""Generate two static Douban feeds. Python 3.12, standard library only."""
+"""Generate two static Douban feeds. Python 3.12 with Pillow."""
 import html
 import json
 import re
@@ -11,6 +11,8 @@ from email.utils import format_datetime, parsedate_to_datetime
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
 from urllib.parse import quote, urlencode
+
+from covers import cover_html, prepare
 
 OUT = Path("feeds/douban")
 CACHE = Path("data")
@@ -92,7 +94,7 @@ def normalize(payload, kind):
     return rows
 
 
-def card(row, kind, user, name):
+def card(row, kind, user, name, covers=None):
     sid, title = row["id"], row["title"]
     if kind == "book":
         url = f"https://book.douban.com/subject/{sid}/"
@@ -100,13 +102,7 @@ def card(row, kind, user, name):
     else:
         url = f"https://www.douban.com/game/{sid}/"
         profile = f"https://www.douban.com/people/{user}/games?action=collect"
-    parts = []
-    # Use a higher-resolution source for high-DPI readers and the Bangumi display width.
-    cover = re.sub(r"/view/subject/[lm]/public/", "/view/subject/s/public/", row["cover"])
-    if re.fullmatch(r"https://[\w.-]+\.doubanio\.com/[^ ]+", cover):
-        parts.append(f'<a href="{url}"><img src="{escape(cover)}" width="100" '
-                     f'align="left" referrerpolicy="no-referrer" alt="{escape(title)}" '
-                     'style="margin:0 12px 8px 0;border-radius:4px;"></a>')
+    parts = [cover_html(row["cover"], url, title, covers)]
     # A single line break also works in readers that strip inline margin styles.
     lines = [f'<b><a href="{url}">{escape(title)}</a></b>']
     if kind == "game":
@@ -160,7 +156,7 @@ def transform(cards):
     return items
 
 
-def render(feed, sources):
+def render(feed, sources, covers=None):
     slug, title = feed["slug"], feed["title"]
     kind = KINDS[slug]
     root = ET.Element("rss", version="2.0")
@@ -173,7 +169,7 @@ def render(feed, sources):
         counts.append(f"{name}（{len(rows)} 条）")
         if not rows:
             continue
-        cards = [card(row, kind, user, name) for row in rows]
+        cards = [card(row, kind, user, name, covers) for row in rows]
         index = {c["url"]: row for c, row in zip(cards, rows)}
         for item in transform(cards):
             url = item.findtext("link")
@@ -264,7 +260,8 @@ def main():
                 print(f"::warning::{slug}/{user} 获取失败：{exc}")
         if feed["users"] and not sources:
             raise RuntimeError(f"{slug} 全部获取失败，停止发布")
-        write_xml(render(feed, sources), OUT / f"{slug}.xml")
+        covers = prepare((row["cover"] for *_, rows in sources for row in rows), OUT.parent, BASE)
+        write_xml(render(feed, sources, covers), OUT / f"{slug}.xml")
         ET.SubElement(folder, "outline", type="rss", text=title, title=title,
                       xmlUrl=f"{BASE}/douban/{slug}.xml", htmlUrl=SITES[slug])
     write_xml(opml, OUT / "douban.opml")

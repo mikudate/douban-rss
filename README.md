@@ -30,3 +30,11 @@
 - 每次在运行器上临时启动 [RSSHub](https://github.com/DIYgod/RSSHub)。由仅监听回环地址的服务提供整理后的 JSON，交给 [RSSHub JSON 转换路由](https://github.com/DIYgod/RSSHub/blob/master/lib/routes/rsshub/transform/json.ts) 生成每人的 RSS，再按时间倒序合并。GitHub Pages 发布 feeds 目录。
 - 豆瓣有时会限流。单个用户获取失败会在工作流中显示警告，有快照时沿用旧数据。全部请求失败时保留上次发布版本。未配置的栏目输出空 RSS。
 - 公开仓库连续 60 天没有活动时，[GitHub 可能停用定时工作流](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule)。可在 Actions 中重新启用。
+
+## RSS 封面
+
+书籍和游戏共用同一套封面处理逻辑。GitHub Actions 使用 Pillow 将封面等比例缩放为 320 像素宽的 JPEG，不裁切。封面居中，窄屏自动缩小。阅读器可以自行调整列表缩略图和正文布局。
+
+图片按来源地址去重并保存在 `feeds/covers/320/`，由 GitHub Pages 提供。已生成的图片保留给历史条目使用。无法获取封面时暂用原链接，下次刷新会重试。
+
+本地运行需要 Python 3.12 和 `python -m pip install "Pillow>=12,<14"`。用 `python -m unittest discover -s tools` 运行测试。

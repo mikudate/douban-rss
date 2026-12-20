@@ -61,9 +61,8 @@ class FeedTest(unittest.TestCase):
             row = r.normalize({"interests": [example(kind)]}, kind)[0]
             row["cover"] = f"https://img3.doubanio.com/{path}/s42.jpg"
             desc = r.card(row, kind, "1", "甲")["description"]
-            expected = "view/subject/s/public" if kind == "book" else "lpic"
-            self.assertIn(f'src="https://img3.doubanio.com/{expected}/s42.jpg"', desc)
-            self.assertIn('width="100"', desc)
+            self.assertIn(f'src="https://img3.doubanio.com/{path}/s42.jpg"', desc)
+            self.assertIn('width="320"', desc)
             self.assertNotIn("72px", desc)
 
     def test_game_metadata_and_cached_subtitle(self):
